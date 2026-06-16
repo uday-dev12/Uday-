@@ -1,0 +1,828 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uday Das | Spider Web Portfolio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #030303;
+            overflow-x: hidden;
+        }
+
+        /* Text Glow Effect */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 68, 68, 0.6), 0 0 40px rgba(255, 68, 68, 0.4);
+        }
+        .text-glow-strong {
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.9), 0 0 60px rgba(255, 0, 0, 0.5);
+        }
+
+        /* Image Spidy Glow */
+        .spider-glow {
+            box-shadow: 0 0 40px rgba(255, 68, 68, 0.25);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .spider-glow:hover {
+            box-shadow: 0 0 60px rgba(255, 68, 68, 0.5);
+        }
+
+        /* Subtle Constant 3D Floating Effect for Cards and Images */
+        @keyframes floating3D {
+            0% { transform: translateY(0px) rotateX(1deg) rotateY(1deg); }
+            50% { transform: translateY(-8px) rotateX(-1deg) rotateY(-1deg); }
+            100% { transform: translateY(0px) rotateX(1deg) rotateY(1deg); }
+        }
+        .floating-card {
+            animation: floating3D 5s ease-in-out infinite;
+        }
+
+        /* Floating Social Buttons Keyframes */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Spider swing animation */
+        @keyframes swing {
+            0%, 100% { transform: rotate(-6deg); transform-origin: top center; }
+            50% { transform: rotate(6deg); transform-origin: top center; }
+        }
+        .animate-swing {
+            animation: swing 2s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090909;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff4444;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #cc0000;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-nav {
+            background: rgba(3, 3, 3, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 68, 68, 0.1);
+        }
+        .glass-card {
+            background: rgba(10, 10, 10, 0.5);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Balloon pop/ripple button style */
+        .balloon-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .balloon-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Ripple Circle */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple-effect 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple-effect {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Scroll Reveal base style */
+        .reveal {
+            opacity: 0;
+            transform: translateY(35px);
+            transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Ensure z-indexes are correct as per Core Rule */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+        #corner-web-container {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            z-index: 50;
+            cursor: pointer;
+        }
+        #main-content {
+            position: relative;
+            z-index: 10;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="text-white select-none">
+
+    <!-- BACKGROUND CANVAS (125 Point Web + Physics) -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- CORNER WEB CONTAINER (Real Corner Ghorer Jal + Click Physics) -->
+    <div id="corner-web-container">
+        <canvas id="corner-canvas" width="200" height="200" style="display: block;"></canvas>
+        <div id="spider-holder" class="absolute pointer-events-none animate-swing" style="top: 85px; left: 85px; width: 30px; height: 100px;">
+            <div style="position: absolute; left: 14px; top: -50px; width: 1px; height: 50px; background: rgba(255, 68, 68, 0.45);"></div>
+            <div style="position: absolute; left: 15px; top: -50px; width: 1px; height: 50px; background: rgba(255, 68, 68, 0.45);"></div>
+            <div style="position: absolute; left: 16px; top: -50px; width: 1px; height: 50px; background: rgba(255, 68, 68, 0.45);"></div>
+            <div class="text-xl" style="position: absolute; top: -2px; left: 4px;">🕷️</div>
+        </div>
+    </div>
+
+    <!-- FLOATING SOCIAL BUTTONS (2.5 Times Smaller: 26px x 26px) -->
+    <div class="fixed right-4 z-50 flex flex-col gap-2.5" style="bottom: 40px;">
+        <!-- Instagram -->
+        <a href="https://www.instagram.com/gonna_be_uday?igsh=MXFvcWh6bDJiNWlkbA==" target="_blank" rel="noopener noreferrer" 
+           class="social-btn flex items-center justify-center w-[26px] h-[26px] rounded-full animate-float hover:scale-125 hover:rotate-[360deg] transition-all duration-500 shadow-[0_4px_10px_rgba(255,51,51,0.6)]"
+           style="background: linear-gradient(135deg, #ff3333, #cc0000); animation-delay: 0s;">
+            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+        </a>
+
+        <!-- Facebook -->
+        <a href="https://www.facebook.com/share/1CnYJqc34r/" target="_blank" rel="noopener noreferrer" 
+           class="social-btn flex items-center justify-center w-[26px] h-[26px] rounded-full animate-float hover:scale-125 hover:rotate-[360deg] transition-all duration-500 shadow-[0_4px_10px_rgba(255,51,51,0.6)]"
+           style="background: linear-gradient(135deg, #ff3333, #cc0000); animation-delay: 0.15s;">
+            <svg class="w-3.5 h-3.5 fill-current text-white" viewBox="0 0 24 24">
+                <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/>
+            </svg>
+        </a>
+
+        <!-- WhatsApp -->
+        <a href="https://wa.me/8801877848741" target="_blank" rel="noopener noreferrer" 
+           class="social-btn flex items-center justify-center w-[26px] h-[26px] rounded-full animate-float hover:scale-125 hover:rotate-[360deg] transition-all duration-500 shadow-[0_4px_10px_rgba(255,51,51,0.6)]"
+           style="background: linear-gradient(135deg, #ff3333, #cc0000); animation-delay: 0.3s;">
+            <svg class="w-3.5 h-3.5 fill-current text-white" viewBox="0 0 24 24">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.456L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.965C16.528 1.975 14.069 1.948 12.01 1.948 6.58 1.948 2.156 6.319 2.152 11.75c-.001 1.741.469 3.442 1.361 4.953l-.994 3.63 3.73-.979zm11.17-6.811c-.307-.154-1.817-.897-2.097-.999-.28-.102-.484-.154-.687.154-.203.308-.787.999-.965 1.192-.177.192-.355.215-.662.062-.307-.154-1.297-.478-2.47-1.526-.913-.815-1.53-1.822-1.709-2.13-.177-.308-.019-.475.134-.627.138-.137.308-.359.461-.539.154-.18.206-.308.308-.514.102-.206.051-.385-.025-.539-.076-.154-.687-1.657-.941-2.269-.247-.595-.5-.514-.687-.524-.177-.009-.38-.01-.584-.01-.203 0-.533.077-.812.385-.28.308-1.066 1.043-1.066 2.544 0 1.501 1.091 2.95 1.243 3.155.153.206 2.148 3.28 5.204 4.602.727.314 1.294.502 1.737.643.73.232 1.394.199 1.919.121.585-.087 1.817-.743 2.071-1.462.254-.719.254-1.334.177-1.462-.076-.128-.28-.206-.587-.36z"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- MAIN INTERACTIVE CONTENT -->
+    <div id="main-content" class="min-h-screen">
+        
+        <!-- NAVBAR -->
+        <nav class="fixed top-0 left-0 w-full z-40 glass-nav">
+            <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                <a href="#" class="text-2xl font-extrabold tracking-wider text-red-500 text-glow hover:text-red-400 transition duration-300">
+                    UDAY.DEV
+                </a>
+                <div class="hidden md:flex items-center gap-8 text-sm font-semibold tracking-widest text-gray-300 uppercase">
+                    <a href="#about" class="hover:text-red-500 transition duration-300">About</a>
+                    <a href="#skills" class="hover:text-red-500 transition duration-300">Skills</a>
+                    <a href="#work" class="hover:text-red-500 transition duration-300">Work</a>
+                    <a href="#social-hub" class="hover:text-red-500 transition duration-300">Socials</a>
+                    <a href="#contact" class="hover:text-red-500 transition duration-300">Contact</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- HERO SECTION -->
+        <section id="hero" class="min-h-screen flex items-center justify-center pt-24 px-6 relative overflow-hidden">
+            <div class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Hero Left Side -->
+                <div class="lg:col-span-7 flex flex-col justify-center space-y-6 text-left">
+                    <p class="text-red-500 tracking-[0.4em] font-extrabold text-sm uppercase">
+                        FULL STACK DEVELOPER
+                    </p>
+                    <h1 class="text-7xl md:text-8xl lg:text-[8.5rem] font-extrabold leading-none tracking-tight">
+                        <span class="text-white block">UDAY</span>
+                        <span class="text-red-600 block text-glow-strong">DAS</span>
+                    </h1>
+                    <p class="text-gray-300 text-lg md:text-xl max-w-2xl font-medium leading-relaxed">
+                        From Bakerganj, Barishal. Breaking webs & building apps with Next.js, TypeScript & Tailwind CSS. Turning creative concepts into clean code.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <a href="#work" class="balloon-btn bg-red-600 hover:bg-red-700 text-white font-extrabold tracking-wider uppercase px-6 py-3.5 rounded-xl shadow-[0_0_30px_rgba(255,0,0,0.4)] transition duration-300 text-xs md:text-sm">
+                            View Work
+                        </a>
+                        <a href="#contact" class="balloon-btn border-2 border-red-500 text-red-500 hover:bg-red-500/10 font-extrabold tracking-wider uppercase px-6 py-3.5 rounded-xl transition duration-300 text-xs md:text-sm">
+                            Hire Me
+                        </a>
+                        <!-- Social Hub Navigation Button -->
+                        <a href="#social-hub" class="balloon-btn bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-700 hover:to-amber-700 text-white font-extrabold tracking-wider uppercase px-6 py-3.5 rounded-xl transition duration-300 text-xs md:text-sm shadow-md">
+                            Social Media
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Right Side (Uday Das Profile Image with beautiful fallback handler) -->
+                <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                    <div class="tilt-element floating-card relative w-full max-w-[360px] aspect-[3/4]">
+                        <div class="absolute inset-0 bg-red-600/10 rounded-3xl filter blur-3xl -z-10"></div>
+                        <!-- Updated dynamic image loader -->
+                        <img src="14806.png" id="main-avatar" alt="Uday Das" 
+                             class="spider-glow w-full h-full object-cover rounded-3xl border-2 border-red-500/50 transform transition duration-500"
+                             onerror="handleImageFallback(this)">
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="py-32 px-6 glass-card border-y border-red-500/10 relative">
+            <div class="max-w-5xl mx-auto text-center space-y-8 reveal">
+                <h2 class="text-5xl md:text-7xl font-black tracking-wide text-glow text-red-500">
+                    About Me
+                </h2>
+                <div class="text-lg md:text-2xl text-gray-300 leading-relaxed font-normal space-y-6 max-w-4xl mx-auto">
+                    <p>
+                        Like Spider-Man, I swing between frontend and backend. Building fast, secure, and stunning web applications that users actually love.
+                    </p>
+                    <p>
+                        I specialize in turning ideas into reality. From concept to deployment, I handle everything with Spider-sense precision. Based in Bakerganj, Barishal - but building for the world.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SKILLS SECTION -->
+        <section id="skills" class="py-32 px-6 relative bg-black/60">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-20 reveal">
+                    <h2 class="text-5xl md:text-7xl font-black tracking-wide text-glow text-red-500">
+                        Skills
+                    </h2>
+                    <p class="text-gray-400 mt-4 text-lg">My web tech stack & developer superpower toolkit</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Card 1 -->
+                    <div class="tilt-element floating-card glass-card border border-red-500/30 rounded-[20px] p-[30px] flex flex-col justify-between transition-all duration-300 hover:border-red-500/80 reveal" style="animation-delay: 0s;">
+                        <div>
+                            <div class="text-red-500 text-3xl mb-4 font-bold">01</div>
+                            <h3 class="text-2xl font-bold mb-3 text-white">Frontend</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                React, Next.js 14, Tailwind CSS, GSAP, Three.js
+                            </p>
+                        </div>
+                        <p class="text-gray-300 text-sm font-medium border-t border-red-500/10 pt-4">
+                            Pixel perfect UI with smooth animations. Mobile first approach.
+                        </p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="tilt-element floating-card glass-card border border-red-500/30 rounded-[20px] p-[30px] flex flex-col justify-between transition-all duration-300 hover:border-red-500/80 reveal" style="animation-delay: 0.1s;">
+                        <div>
+                            <div class="text-red-500 text-3xl mb-4 font-bold">02</div>
+                            <h3 class="text-2xl font-bold mb-3 text-white">Backend</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                Node.js, Express, MongoDB, PostgreSQL, Redis
+                            </p>
+                        </div>
+                        <p class="text-gray-300 text-sm font-medium border-t border-red-500/10 pt-4">
+                            Fast APIs, secure authentication, scalable databases.
+                        </p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="tilt-element floating-card glass-card border border-red-500/30 rounded-[20px] p-[30px] flex flex-col justify-between transition-all duration-300 hover:border-red-500/80 reveal" style="animation-delay: 0.2s;">
+                        <div>
+                            <div class="text-red-500 text-3xl mb-4 font-bold">03</div>
+                            <h3 class="text-2xl font-bold mb-3 text-white">Tools</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                Git, Docker, AWS, Vercel, Figma
+                            </p>
+                        </div>
+                        <p class="text-gray-300 text-sm font-medium border-t border-red-500/10 pt-4">
+                            Version control to deployment. Everything automated.
+                        </p>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="tilt-element floating-card glass-card border border-red-500/30 rounded-[20px] p-[30px] flex flex-col justify-between transition-all duration-300 hover:border-red-500/80 reveal" style="animation-delay: 0.3s;">
+                        <div>
+                            <div class="text-red-500 text-3xl mb-4 font-bold">04</div>
+                            <h3 class="text-2xl font-bold mb-3 text-white">DevOps</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                CI/CD, Nginx, Linux, SSL, Monitoring
+                            </p>
+                        </div>
+                        <p class="text-gray-300 text-sm font-medium border-t border-red-500/10 pt-4">
+                            99.9% uptime. Server thik rakhai amar kaj.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORK SECTION -->
+        <section id="work" class="py-32 px-6 relative">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-20 reveal">
+                    <h2 class="text-5xl md:text-7xl font-black tracking-wide text-glow text-red-500">
+                        Work
+                    </h2>
+                    <p class="text-gray-400 mt-4 text-lg">My latest industrial web apps & deployments</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Project Card 1 -->
+                    <div class="tilt-element floating-card border border-red-500/30 p-8 md:p-12 rounded-3xl bg-black/40 hover:border-red-500/80 transition-all duration-500 flex flex-col justify-between reveal">
+                        <div class="space-y-6">
+                            <span class="text-xs text-red-500 uppercase tracking-widest font-extrabold border-l-2 border-red-500 pl-3">E-Commerce Platform</span>
+                            <h3 class="text-3xl md:text-4xl font-extrabold">Uday Shop Pro</h3>
+                            <p class="text-gray-300 text-base leading-relaxed">
+                                Full e-commerce platform with Next.js 14, SSLCOMMERZ, Redis cache. 10k+ products, instant search, payment gateway integrated. Built for speed - loads in under 2 seconds.
+                            </p>
+                            <div class="flex flex-wrap gap-2 pt-2">
+                                <span class="bg-red-500/10 text-red-500 border border-red-500/20 text-xs px-3 py-1.5 rounded-full font-semibold">Next.js</span>
+                                <span class="bg-red-500/10 text-red-500 border border-red-500/20 text-xs px-3 py-1.5 rounded-full font-semibold">MongoDB</span>
+                                <span class="bg-red-500/10 text-red-500 border border-red-500/20 text-xs px-3 py-1.5 rounded-full font-semibold">Stripe</span>
+                            </div>
+                        </div>
+                        <div class="pt-8">
+                            <button class="balloon-btn w-full md:w-auto bg-red-600 hover:bg-red-700 text-white font-extrabold tracking-wider uppercase px-6 py-3 rounded-xl transition duration-300">
+                                Explore Project
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Project Card 2 -->
+                    <div class="tilt-element floating-card border border-red-500/30 p-8 md:p-12 rounded-3xl bg-black/40 hover:border-red-500/80 transition-all duration-500 flex flex-col justify-between reveal" style="animation-delay: 0.1s;">
+                        <div class="space-y-6">
+                            <span class="text-xs text-red-500 uppercase tracking-widest font-extrabold border-l-2 border-red-500 pl-3">Real-time collaboration</span>
+                            <h3 class="text-3xl md:text-4xl font-extrabold">TaskFlow SaaS</h3>
+                            <p class="text-gray-300 text-base leading-relaxed">
+                                Real-time dashboard with WebSocket, team collaboration, analytics. Multiple user roles, drag-drop tasks, dark mode.
+                            </p>
+                            <div class="flex flex-wrap gap-2 pt-2">
+                                <span class="bg-red-500/10 text-red-500 border border-red-500/20 text-xs px-3 py-1.5 rounded-full font-semibold">TypeScript</span>
+                                <span class="bg-red-500/10 text-red-500 border border-red-500/20 text-xs px-3 py-1.5 rounded-full font-semibold">Socket.io</span>
+                                <span class="bg-red-500/10 text-red-500 border border-red-500/20 text-xs px-3 py-1.5 rounded-full font-semibold">PostgreSQL</span>
+                            </div>
+                        </div>
+                        <div class="pt-8">
+                            <button class="balloon-btn w-full md:w-auto bg-red-600 hover:bg-red-700 text-white font-extrabold tracking-wider uppercase px-6 py-3 rounded-xl transition duration-300">
+                                Explore Project
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOCIAL MEDIA HUB SECTION -->
+        <section id="social-hub" class="py-32 px-6 bg-black/40 border-t border-red-500/10 relative">
+            <div class="max-w-5xl mx-auto text-center space-y-12">
+                <div class="space-y-4 reveal">
+                    <h2 class="text-5xl md:text-7xl font-black tracking-wide text-glow text-red-500">
+                        Social Networks
+                    </h2>
+                    <p class="text-gray-400 mt-4 text-lg">Follow my online web presence across platforms</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto reveal">
+                    <!-- Instagram Hub Card -->
+                    <a href="https://www.instagram.com/gonna_be_uday?igsh=MXFvcWh6bDJiNWlkbA==" target="_blank" rel="noopener noreferrer" 
+                       class="balloon-btn flex flex-col items-center p-8 rounded-2xl border border-red-500/20 bg-black/60 hover:border-red-500/80 transition-all duration-300 group">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 transition duration-300">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </div>
+                        <h4 class="text-xl font-bold text-white">Instagram</h4>
+                        <p class="text-gray-400 text-xs mt-2">@gonna_be_uday</p>
+                    </a>
+
+                    <!-- Facebook Hub Card -->
+                    <a href="https://www.facebook.com/share/1CnYJqc34r/" target="_blank" rel="noopener noreferrer" 
+                       class="balloon-btn flex flex-col items-center p-8 rounded-2xl border border-red-500/20 bg-black/60 hover:border-red-500/80 transition-all duration-300 group">
+                        <div class="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center mb-4 group-hover:scale-110 transition duration-300">
+                            <svg class="w-7 h-7 fill-current text-white" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                        </div>
+                        <h4 class="text-xl font-bold text-white">Facebook</h4>
+                        <p class="text-gray-400 text-xs mt-2">Connect Profile</p>
+                    </a>
+
+                    <!-- WhatsApp Hub Card -->
+                    <a href="https://wa.me/8801877848741" target="_blank" rel="noopener noreferrer" 
+                       class="balloon-btn flex flex-col items-center p-8 rounded-2xl border border-red-500/20 bg-black/60 hover:border-red-500/80 transition-all duration-300 group">
+                        <div class="w-14 h-14 rounded-full bg-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition duration-300">
+                            <svg class="w-7 h-7 fill-current text-white" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.456L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.965C16.528 1.975 14.069 1.948 12.01 1.948 6.58 1.948 2.156 6.319 2.152 11.75c-.001 1.741.469 3.442 1.361 4.953l-.994 3.63 3.73-.979zm11.17-6.811c-.307-.154-1.817-.897-2.097-.999-.28-.102-.484-.154-.687.154-.203.308-.787.999-.965 1.192-.177.192-.355.215-.662.062-.307-.154-1.297-.478-2.47-1.526-.913-.815-1.53-1.822-1.709-2.13-.177-.308-.019-.475.134-.627.138-.137.308-.359.461-.539.154-.18.206-.308.308-.514.102-.206.051-.385-.025-.539-.076-.154-.687-1.657-.941-2.269-.247-.595-.5-.514-.687-.524-.177-.009-.38-.01-.584-.01-.203 0-.533.077-.812.385-.28.308-1.066 1.043-1.066 2.544 0 1.501 1.091 2.95 1.243 3.155.153.206 2.148 3.28 5.204 4.602.727.314 1.294.502 1.737.643.73.232 1.394.199 1.919.121.585-.087 1.817-.743 2.071-1.462.254-.719.254-1.334.177-1.462-.076-.128-.28-.206-.587-.36z"/></svg>
+                        </div>
+                        <h4 class="text-xl font-bold text-white">WhatsApp</h4>
+                        <p class="text-gray-400 text-xs mt-2">Instant Chat</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="py-32 px-6 glass-card border-t border-red-500/10 relative">
+            <div class="max-w-4xl mx-auto text-center space-y-12">
+                <div class="space-y-4 reveal">
+                    <h2 class="text-5xl md:text-7xl font-black tracking-wide text-glow text-red-500">
+                        Connect
+                    </h2>
+                    <p class="text-gray-300 text-lg md:text-xl font-medium">
+                        Click and connect. No spam, just real talk. Let's build something amazing together.
+                    </p>
+                </div>
+
+                <!-- Verified Contact Actions -->
+                <div class="flex flex-wrap justify-center gap-4 py-4 reveal">
+                    <a href="https://wa.me/8801877848741" target="_blank" rel="noopener noreferrer" 
+                       class="balloon-btn bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold tracking-wider uppercase px-8 py-4 rounded-xl shadow-[0_4px_20px_rgba(16,185,129,0.3)] transition duration-300">
+                        WhatsApp
+                    </a>
+                    <a href="mailto:bhondamii1@gmail.com" 
+                       class="balloon-btn bg-red-600 hover:bg-red-700 text-white font-extrabold tracking-wider uppercase px-8 py-4 rounded-xl shadow-[0_4px_20px_rgba(220,38,38,0.3)] transition duration-300">
+                        Email Me
+                    </a>
+                    <a href="tel:01877848741" 
+                       class="balloon-btn bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-white font-extrabold tracking-wider uppercase px-8 py-4 rounded-xl transition duration-300">
+                        Call Now
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-12 border-t border-red-500/10 text-gray-400 text-sm md:text-base reveal">
+                    <div class="space-y-1">
+                        <p class="text-red-500 font-semibold tracking-wider">WhatsApp</p>
+                        <p class="text-white font-bold">01877848741</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-red-500 font-semibold tracking-wider">Email</p>
+                        <p class="text-white font-bold select-text">bhondamii1@gmail.com</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-red-500 font-semibold tracking-wider">Location</p>
+                        <p class="text-white font-bold">Bakerganj, Barishal, BD</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="py-12 border-t border-red-500/20 text-center text-sm text-gray-500 relative bg-black/80">
+            <div class="max-w-7xl mx-auto px-6">
+                <p class="tracking-wide">
+                    © 2026 Uday Das. Built with <span class="text-red-500">🕷️</span> and <span class="text-red-500">☕</span> in Bakerganj
+                </p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        /* 1. REVEAL ANIMATION (ON SCROLL) */
+        function revealElements() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', revealElements);
+        window.addEventListener('load', revealElements);
+
+        /* 2. BALLOON POP RIPPLE EFFECT */
+        document.addEventListener('click', function(e) {
+            const target = e.target.closest('.balloon-btn, .social-btn');
+            if (target) {
+                const existingRipples = target.querySelectorAll('.ripple');
+                existingRipples.forEach(r => r.remove());
+
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                const rect = target.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = `${size}px`;
+                const x = e.clientX - rect.left - (size / 2);
+                const y = e.clientY - rect.top - (size / 2);
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+                target.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            }
+        });
+
+        /* 3. LIGHT SUBTLE 3D TILT EFFECT */
+        const tiltElements = document.querySelectorAll('.tilt-element');
+        tiltElements.forEach(element => {
+            element.addEventListener('mousemove', function(e) {
+                const rect = element.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const midX = rect.width / 2;
+                const midY = rect.height / 2;
+                
+                // Reduced subtle rotation angle for premium look
+                const rotY = ((x - midX) / midX) * 2.5;
+                const rotX = ((midY - y) / midY) * 2.5;
+                
+                element.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+            element.addEventListener('mouseleave', function() {
+                element.style.transform = '';
+            });
+        });
+
+        /* 4. IMAGE ACCESSIBILITY & PREMIUM PLACES-HOLDER FALLBACK */
+        function handleImageFallback(imgElement) {
+            // If local 14806.png fails (due to cross-origin iframe rendering sandbox), load a beautiful SVG spider-avatar placeholder
+            imgElement.onerror = null; // Prevent infinite loop
+            imgElement.style.padding = "20px";
+            imgElement.style.background = "linear-gradient(145deg, #150505, #0a0202)";
+            imgElement.src = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130" fill="none"><rect width="100" height="130" rx="16" fill="%231a0808"/><circle cx="50" cy="45" r="22" fill="%23cc0000" opacity="0.3"/><path d="M50 20 L50 70 M30 45 L70 45 M35 30 L65 60 M35 60 L65 30" stroke="%23ff3333" stroke-width="1.5" opacity="0.4"/><circle cx="50" cy="45" r="14" fill="%23ff3333" stroke="%23000000" stroke-width="2"/><circle cx="45" cy="42" r="2" fill="white"/><circle cx="55" cy="42" r="2" fill="white"/><path d="M30 90 C 35 75, 65 75, 70 90 L 75 115 L 25 115 Z" fill="%232a0b0b" stroke="%23ff3333" stroke-width="2"/><text x="50" y="123" fill="%23ff4444" font-size="7" font-weight="bold" font-family="sans-serif" text-anchor="middle">UDAY DAS</text></svg>`;
+        }
+
+        /* 5. BACKGROUND WEB CANVAS (Exactly 125 Points + Optimized Fast Physics) */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const ctx = bgCanvas.getContext('2d');
+
+        let points = [];
+        const TOTAL_POINTS = 125;
+        const maxConnectDistance = 180;
+        const lineOpacityMax = 0.18;
+        const webColor = '#ff4444';
+
+        let mouse = { x: -1000, y: -1000 };
+        let scrollYOffset = 0;
+        let targetScrollYOffset = 0;
+        let lastScrollTime = 0;
+        let scrollTimeout = null;
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBgCanvas);
+        resizeBgCanvas();
+
+        function initPoints() {
+            points = [];
+            for (let i = 0; i < TOTAL_POINTS; i++) {
+                points.push({
+                    baseX: Math.random() * bgCanvas.width,
+                    baseY: Math.random() * bgCanvas.height,
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    offsetX: 0,
+                    offsetY: 0,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4
+                });
+            }
+        }
+        initPoints();
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseleave', () => { mouse.x = -1000; mouse.y = -1000; });
+        window.addEventListener('mousedown', (e) => triggerTapEffect(e.clientX, e.clientY));
+        window.addEventListener('touchstart', (e) => { if (e.touches.length > 0) triggerTapEffect(e.touches[0].clientX, e.touches[0].clientY); });
+
+        function triggerTapEffect(tapX, tapY) {
+            points.forEach(p => {
+                const dx = p.x - tapX;
+                const dy = p.y - tapY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 100) {
+                    const angle = Math.atan2(dy, dx);
+                    p.offsetX += Math.cos(angle) * 15;
+                    p.offsetY += Math.sin(angle) * 15;
+                }
+            });
+        }
+
+        window.addEventListener('scroll', function() {
+            const currentScrollTime = Date.now();
+            if (window.scrollY > lastScrollY) targetScrollYOffset = -20;
+            else if (window.scrollY < lastScrollY) targetScrollYOffset = 20;
+            
+            lastScrollY = window.scrollY;
+            lastScrollTime = currentScrollTime;
+
+            clearTimeout(scrollTimeout);
+            // 1st FIX: Reduced timeout delay to 200ms so points spring back almost instantly
+            scrollTimeout = setTimeout(() => {
+                targetScrollYOffset = 0;
+            }, 200); 
+        });
+        let lastScrollY = window.scrollY;
+
+        function hexToRgba(hex, opacity) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+        }
+
+        function animateBgWeb() {
+            ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            // 1st FIX: Faster interpolation (0.15 instead of 0.05) to pull points back extremely fast
+            scrollYOffset += (targetScrollYOffset - scrollYOffset) * 0.15;
+
+            for (let i = 0; i < TOTAL_POINTS; i++) {
+                const p = points[i];
+                p.baseX += p.vx; p.baseY += p.vy;
+
+                if (p.baseX < 0) p.baseX = bgCanvas.width;
+                if (p.baseX > bgCanvas.width) p.baseX = 0;
+                if (p.baseY < 0) p.baseY = bgCanvas.height;
+                if (p.baseY > bgCanvas.height) p.baseY = 0;
+
+                let targetX = p.baseX + p.offsetX;
+                let targetY = p.baseY + p.offsetY + scrollYOffset;
+
+                const dx = targetX - mouse.x;
+                const dy = targetY - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 180) {
+                    const force = (180 - dist) / 180;
+                    const angle = Math.atan2(dy, dx);
+                    targetX += Math.cos(angle) * force * 180 * 0.2;
+                    targetY += Math.sin(angle) * force * 180 * 0.2;
+                }
+
+                p.x += (targetX - p.x) * 0.15; // Faster snapping speed
+                p.y += (targetY - p.y) * 0.15;
+                p.offsetX *= 0.95; p.offsetY *= 0.95;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(webColor, 0.4);
+                ctx.fill();
+            }
+
+            for (let i = 0; i < TOTAL_POINTS; i++) {
+                for (let j = i + 1; j < TOTAL_POINTS; j++) {
+                    const p1 = points[i]; const p2 = points[j];
+                    const dx = p1.x - p2.x; const dy = p1.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < maxConnectDistance) {
+                        const alpha = (1 - (dist / maxConnectDistance)) * lineOpacityMax;
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = hexToRgba(webColor, alpha);
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateBgWeb);
+        }
+        animateBgWeb();
+
+        /* 6. CORNER WEB CANVAS */
+        const cornerCanvas = document.getElementById('corner-canvas');
+        const cornerCtx = cornerCanvas.getContext('2d');
+        const cornerContainer = document.getElementById('corner-web-container');
+        const spiderHolder = document.getElementById('spider-holder');
+
+        let isWebDestroyed = false;
+        let webPieces = [];
+        let cornerAnchorLines = [];
+        let cornerCrossConnections = [];
+        let dustSpecs = [];
+
+        function buildCornerWeb() {
+            isWebDestroyed = false; webPieces = []; cornerAnchorLines = []; cornerCrossConnections = []; dustSpecs = [];
+            spiderHolder.style.display = 'block'; spiderHolder.style.opacity = '1';
+            const startX = 200; const startY = 0;
+            const targetAngles = [110, 130, 150, 170, 190, 210];
+            
+            targetAngles.forEach((angleDeg) => {
+                const angle = (angleDeg * Math.PI) / 180;
+                const length = 110 + Math.random() * 80;
+                const endX = startX + Math.cos(angle) * length;
+                const endY = startY + Math.sin(angle) * length;
+                const ctrlX = (startX + endX) / 2 + (Math.random() - 0.5) * 15;
+                const ctrlY = (startY + endY) / 2 + (Math.random() - 0.5) * 15;
+
+                cornerAnchorLines.push({ sx: startX, sy: startY, cx: ctrlX, cy: ctrlY, ex: endX, ey: endY, width: 1 + Math.random() * 0.8 });
+            });
+
+            const strandSteps = [0.35, 0.65, 0.9];
+            strandSteps.forEach((step) => {
+                const pointsOnStrands = [];
+                cornerAnchorLines.forEach(line => {
+                    const t = step + (Math.random() - 0.5) * 0.08;
+                    const x = (1 - t) * (1 - t) * line.sx + 2 * (1 - t) * t * line.cx + t * t * line.ex;
+                    const y = (1 - t) * (1 - t) * line.sy + 2 * (1 - t) * t * line.cy + t * t * line.ey;
+                    pointsOnStrands.push({ x, y });
+                });
+
+                for (let i = 0; i < pointsOnStrands.length - 1; i++) {
+                    const p1 = pointsOnStrands[i]; const p2 = pointsOnStrands[i + 1];
+                    const midX = (p1.x + p2.x) / 2 + (Math.random() - 0.5) * 8;
+                    const midY = (p1.y + p2.y) / 2 + (Math.random() - 0.5) * 8;
+
+                    cornerCrossConnections.push({ sx: p1.x, sy: p1.y, cx: midX, cy: midY, ex: p2.x, ey: p2.y, width: 1 + Math.random() * 0.6 });
+                }
+            });
+
+            for(let d=0; d<2; d++) dustSpecs.push({ x: 60 + Math.random() * 90, y: 40 + Math.random() * 80, size: 2, opacity: 0.3 });
+        }
+
+        function drawLiveCornerWeb() {
+            if (isWebDestroyed) return;
+            cornerCtx.clearRect(0, 0, 200, 200);
+            cornerCtx.strokeStyle = '#ff4444'; cornerCtx.globalAlpha = 0.5;
+
+            cornerAnchorLines.forEach(line => {
+                cornerCtx.lineWidth = line.width; cornerCtx.beginPath(); cornerCtx.moveTo(line.sx, line.sy);
+                cornerCtx.quadraticCurveTo(line.cx, line.cy, line.ex, line.ey); cornerCtx.stroke();
+            });
+            cornerCrossConnections.forEach(line => {
+                cornerCtx.lineWidth = line.width; cornerCtx.beginPath(); cornerCtx.moveTo(line.sx, line.sy);
+                cornerCtx.quadraticCurveTo(line.cx, line.cy, line.ex, line.ey); cornerCtx.stroke();
+            });
+            dustSpecs.forEach(spec => {
+                cornerCtx.fillStyle = '#ffffff'; cornerCtx.globalAlpha = spec.opacity;
+                cornerCtx.beginPath(); cornerCtx.arc(spec.x, spec.y, spec.size, 0, Math.PI * 2); cornerCtx.fill();
+            });
+        }
+
+        function runCornerLoop() {
+            if (!isWebDestroyed) drawLiveCornerWeb();
+            else {
+                cornerCtx.clearRect(0, 0, 200, 200);
+                let activePieces = 0;
+                webPieces.forEach(piece => {
+                    if (piece.opacity > 0) {
+                        activePieces++; piece.vy += piece.gravity; piece.x += piece.vx; piece.y += piece.vy;
+                        piece.rotation += piece.rotSpeed; piece.opacity -= 0.008;
+                        if (piece.opacity < 0) piece.opacity = 0;
+
+                        cornerCtx.save(); cornerCtx.globalAlpha = piece.opacity; cornerCtx.translate(piece.x, piece.y);
+                        cornerCtx.rotate((piece.rotation * Math.PI) / 180); cornerCtx.beginPath(); cornerCtx.strokeStyle = '#ff4444';
+                        cornerCtx.lineWidth = piece.width; cornerCtx.moveTo(-piece.length/2, 0); cornerCtx.lineTo(piece.length/2, 0);
+                        cornerCtx.stroke(); cornerCtx.restore();
+                    }
+                });
+            }
+            requestAnimationFrame(runCornerLoop);
+        }
+
+        buildCornerWeb(); runCornerLoop();
+
+        cornerContainer.addEventListener('click', function() {
+            if (isWebDestroyed) return;
+            isWebDestroyed = true; spiderHolder.style.transition = 'opacity 0.4s ease'; spiderHolder.style.opacity = '0';
+            webPieces = [];
+
+            const allElements = [...cornerAnchorLines, ...cornerCrossConnections];
+            allElements.forEach(line => {
+                for (let k = 0; k < 2; k++) {
+                    const segmentLength = 15 + Math.random() * 25; const startPercent = k * 0.5; const t = startPercent + 0.25;
+                    const px = (1 - t) * (1 - t) * line.sx + 2 * (1 - t) * t * line.cx + t * t * line.ex;
+                    const py = (1 - t) * (1 - t) * line.sy + 2 * (1 - t) * t * line.cy + t * t * line.ey;
+
+                    webPieces.push({ x: px, y: py, vx: (Math.random() - 0.5) * 5, vy: -2 - Math.random() * 4, gravity: 0.3, rotation: Math.random() * 360, rotSpeed: (Math.random() > 0.5 ? 1 : -1) * (6 + Math.random() * 6), opacity: 1.0, length: segmentLength, width: line.width });
+                }
+            });
+            setTimeout(() => buildCornerWeb(), 3.5 * 1000);
+        });
+    </script>
+</body>
+</html>
+
+```
